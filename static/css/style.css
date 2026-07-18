@@ -1,0 +1,306 @@
+/* =========================================
+   1. GLOBAL VARIABLES & RESET
+   ========================================= */
+:root {
+    --teal-primary: #00B5AD;
+    --teal-hover: #009c95;
+    --teal-light: #E6FFFA; /* Background muda */
+    --teal-subtle: #B2F5EA; /* Border halus */
+    
+    --dark-blue: #1A202C;
+    --text-dark: #2D3748;
+    --text-muted: #718096;
+    
+    --bg-light: #F7FAFC;
+    --white: #FFFFFF;
+    
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    
+    --shadow-soft: 0 10px 15px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+    --shadow-teal: 0 4px 14px 0 rgba(0, 181, 173, 0.39);
+}
+
+body {
+    background: radial-gradient(1200px circle at 10% 10%, #F0FDFA 0%, #E6FFFA 30%, #F7FAFC 60%, #ffffff 100%);
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+    color: var(--text-dark);
+    -webkit-font-smoothing: antialiased;
+}
+
+html { font-size: 16px; }
+body { line-height: 1.7; }
+
+.lead { font-size: 1.125rem; }
+
+section { width: 100%; }
+.min-vh-100 { min-height: 100vh !important; }
+
+a { text-decoration: none; color: inherit; }
+
+/* =========================================
+   2. UTILITIES & TYPOGRAPHY
+   ========================================= */
+.text-teal { color: var(--teal-primary) !important; }
+.bg-teal { background-color: var(--teal-primary) !important; }
+.bg-teal-light { background-color: var(--teal-light) !important; }
+.bg-dark-blue { background-color: var(--dark-blue) !important; }
+.bg-white-glass { background: rgba(255, 255, 255, 0.22); backdrop-filter: saturate(180%) blur(14px); }
+
+.cursor-pointer { cursor: pointer; }
+
+.fw-bold { font-weight: 700 !important; }
+.fw-medium { font-weight: 500 !important; }
+
+/* Shadows */
+.shadow-teal { box-shadow: var(--shadow-teal); }
+.shadow-soft { box-shadow: var(--shadow-soft); }
+
+/* Hover Effects */
+.hover-up { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.hover-up:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+
+/* =========================================
+   3. BUTTONS & COMPONENTS
+   ========================================= */
+.btn-teal {
+    background-color: var(--teal-primary);
+    color: white;
+    border: none;
+    transition: all 0.2s;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+}
+.btn-teal:hover {
+    background-color: var(--teal-hover);
+    transform: translateY(-1px);
+    color: white;
+}
+
+.btn-white {
+    background: white;
+    color: var(--text-dark);
+    border: 1px solid #E2E8F0;
+    transition: all 0.2s;
+    padding: 0.75rem 1.25rem;
+    font-size: 1rem;
+}
+.btn-white:hover {
+    background: #F7FAFC;
+    border-color: #CBD5E0;
+}
+
+.option-btn {
+    width: 100%;
+    padding: 0.9rem 1.2rem;
+    font-size: 1.05rem;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.btn-hover-teal:hover,
+.btn-hover-teal:focus {
+    background-color: var(--teal-primary);
+    border-color: var(--teal-primary);
+    color: #fff;
+}
+
+.icon-box-sm {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.25rem;
+}
+
+.icon-circle-lg {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem;
+}
+
+/* =========================================
+   4. NAVBAR & HERO
+   ========================================= */
+.navbar-brand .brand-logo {
+    width: 32px; height: 32px;
+    background: var(--teal-primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+}
+.navbar .nav-link { color: var(--text-dark); }
+.navbar .nav-link:hover { color: var(--teal-primary); }
+.navbar .container-fluid { max-width: 100%; position: relative; }
+
+.navbar-glass { background: rgba(255, 255, 255, 0.55); backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid rgba(255,255,255,0.35); }
+
+.nav-pills-teal .nav-link {
+    color: var(--text-dark);
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+.nav-pills-teal .nav-link i { margin-right: 8px; color: var(--text-muted); }
+.nav-pills-teal .nav-link:hover {
+    color: var(--teal-primary);
+    background: #F0FDFA;
+    border: 1px solid var(--teal-subtle);
+}
+.nav-pills-teal .nav-link.active {
+    color: var(--teal-primary);
+    background: #F0FDFA;
+    border: 1px solid var(--teal-subtle);
+}
+
+@media (min-width: 992px) {
+    .navbar .nav-pills-teal {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
+.btn-cta {
+    background-color: var(--teal-primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 0.6rem 1.2rem;
+}
+.btn-cta:hover { background-color: var(--teal-hover); color: #fff; }
+
+.hero-blob {
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 300px; height: 300px;
+    background: linear-gradient(135deg, var(--teal-light) 0%, #C4F1F9 100%);
+    border-radius: 50%;
+    filter: blur(60px);
+    z-index: 0;
+}
+
+.hero-title { font-size: clamp(3.2rem, 6.5vw, 5rem); }
+.hero-graphic { width: clamp(220px, 30vw, 280px); height: auto; }
+
+/* =========================================
+   5. ANALYZER PAGE
+   ========================================= */
+.upload-box {
+    border: 2px dashed rgba(255,255,255,0.35);
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: saturate(180%) blur(12px);
+}
+.upload-box:hover {
+    border-color: rgba(0, 181, 173, 0.6);
+    background: rgba(255,255,255,0.26);
+    transform: scale(1.02);
+}
+
+/* =========================================
+   6. RESULTS PAGE
+   ========================================= */
+/* Progress Bar Custom */
+.progress-custom {
+    height: 10px;
+    border-radius: 10px;
+    background-color: #EDF2F7;
+    overflow: hidden;
+}
+.progress-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 1s ease-in-out;
+}
+
+/* Recommendation Card */
+.rec-card {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: saturate(180%) blur(12px);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: flex-start;
+    transition: all 0.2s;
+}
+.rec-card:hover {
+    border-color: rgba(0, 181, 173, 0.5);
+    box-shadow: var(--shadow-soft);
+}
+.rec-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-right: 16px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   7. ANIMATIONS
+   ========================================= */
+.fade-in { animation: fadeIn 0.4s ease-in; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.how-step {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: saturate(180%) blur(12px);
+    border-radius: 24px;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
+    position: relative;
+    min-height: 220px;
+    overflow: hidden;
+}
+.how-step .how-content {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+.how-step .step-num {
+    position: absolute;
+    left: 20px;
+    top: 14px;
+    font-weight: 700;
+    font-size: clamp(2.8rem, 6vw, 4.2rem);
+    color: var(--teal-primary);
+    opacity: 0.12;
+    line-height: 1;
+}
+.how-step::after {
+    content: '';
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 3px;
+    background: rgba(0, 181, 173, 0.35);
+    border-radius: 999px;
+}
+
+.card {
+    background: rgba(255,255,255,0.22);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: saturate(180%) blur(12px);
+}
+
+.modal-content {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    backdrop-filter: saturate(180%) blur(14px);
+}
+
+#questionModal .modal-content {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    backdrop-filter: none;
+}
+.col-divider {
+    border-left: 1px solid rgba(226,232,240,0.9);
+}
+@media (max-width: 991.98px) {
+    .col-divider { border-left: none; border-top: 1px solid rgba(226,232,240,0.9); padding-top: 1rem; }
+}

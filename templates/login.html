@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Nakama Skin AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-glass sticky-top py-3">
+    <div class="container-fluid px-5">
+        <a class="navbar-brand d-flex align-items-center" href="/">
+            <span class="fw-bold text-dark lh-1">Nakama Skin AI</span>
+        </a>
+    </div>
+    </nav>
+<main class="container py-5" style="max-width:520px;">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        <h4 class="fw-bold mb-3">Masuk</h4>
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="/login">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <button class="btn btn-teal text-white w-100" type="submit">Login</button>
+        </form>
+        <div class="text-center my-3">atau</div>
+        <button class="btn btn-white w-100 mb-2" data-bs-toggle="modal" data-bs-target="#faceLoginModal">
+            Login dengan Wajah
+        </button>
+        <hr class="my-4" />
+        <h6 class="fw-bold">Belum punya akun?</h6>
+        <form method="post" action="/register">
+            <div class="mb-2">
+                <input type="text" name="username" class="form-control" placeholder="Username (dipakai sebagai nama)" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+            <button class="btn btn-white w-100" type="submit">Daftar</button>
+        </form>
+    </div>
+</main>
+<!-- Face Login Modal -->
+<div class="modal fade" id="faceLoginModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4">
+      <div class="modal-header border-0">
+        <h6 class="fw-bold mb-0">Login dengan Wajah</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="bg-black rounded-3 overflow-hidden" style="height:300px;">
+          <video id="faceLoginVideo" autoplay playsinline class="w-100 h-100 object-fit-cover"></video>
+          <canvas id="faceLoginCanvas" class="d-none"></canvas>
+        </div>
+        <div class="small text-muted mt-2" id="faceStatus"></div>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-white" data-bs-dismiss="modal">Batal</button>
+        <button class="btn btn-teal text-white" id="btnFaceLogin">Login</button>
+      </div>
+    </div>
+  </div>
+  </div>
+  <script>
+  const faceLoginModal = document.getElementById('faceLoginModal');
+  let faceStream;
+  let faceTimer;
+  let faceBusy = false;
+  faceLoginModal.addEventListener('shown.bs.modal', async () => {
+    try {
+      faceStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      const video = document.getElementById('faceLoginVideo');
+      const canvas = document.getElementById('faceLoginCanvas');
+      const statusEl = document.getElementById('faceStatus');
+      video.srcObject = faceStream;
+      faceTimer = setInterval(() => {
+        if (faceBusy) return;
+        if (!video.videoWidth || !video.videoHeight) return;
+        faceBusy = true;
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob(async (blob) => {
+          const fd = new FormData(); fd.append('file', blob, 'login.jpg');
+          try {
+            const res = await fetch('/login_face?json=1', { method:'POST', body: fd });
+            const payload = await res.json();
+            if (payload && payload.status === 'success' && payload.redirect) {
+              window.location.href = payload.redirect;
+            } else {
+              if (payload && typeof payload.similarity === 'number') {
+                statusEl.textContent = 'Sim ' + payload.similarity.toFixed(2);
+              }
+            }
+          } catch (e) {}
+          faceBusy = false;
+        }, 'image/jpeg');
+      }, 1200);
+    } catch(e) {}
+  });
+  faceLoginModal.addEventListener('hidden.bs.modal', () => {
+    if (faceStream) { faceStream.getTracks().forEach(t => t.stop()); faceStream = null; }
+    if (faceTimer) { clearInterval(faceTimer); faceTimer = null; }
+    faceBusy = false;
+    const statusEl = document.getElementById('faceStatus');
+    if (statusEl) statusEl.textContent = '';
+  });
+  </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

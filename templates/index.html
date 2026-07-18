@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nakama Skin AI - Dermatology Intelligence</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-glass sticky-top py-3">
+    <div class="container-fluid px-5">
+        <a class="navbar-brand d-flex align-items-center" href="#" onclick="showPage('home-page')">
+            <div class="d-flex flex-column">
+                <span class="fw-bold text-dark lh-1">Nakama Skin AI</span>
+                <span class="text-muted small" style="font-size: 0.7rem;">Dermatology Intelligence</span>
+            </div>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+            <ul class="navbar-nav nav-pills-teal mx-auto fw-medium small gap-3">
+                <li class="nav-item"><a class="nav-link active" href="#" onclick="showPage('home-page')"><i class="fas fa-house"></i>Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#features"><i class="fas fa-star"></i>Features</a></li>
+                <li class="nav-item"><a class="nav-link" href="/patient"><i class="fas fa-camera"></i>Scan Skin</a></li>
+                <li class="nav-item"><a class="nav-link" href="/records"><i class="fas fa-clock-rotate-left"></i>Result History</a></li>
+            </ul>
+            <div class="d-flex ms-auto gap-2">
+                {% if session.get('user_id') %}
+                <span class="align-self-center small text-muted">Hi, {{ session.get('user_name') }}</span>
+                <a href="/logout" class="btn btn-white">Logout</a>
+                {% else %}
+                <a href="/login" class="btn btn-white">Login</a>
+                {% endif %}
+                <a href="/patient" class="btn btn-cta">Get Started</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ==================== 1. HOME PAGE ==================== -->
+<section id="home-page" class="fade-in min-vh-100">
+    <!-- Hero Section -->
+    <div class="container-fluid px-5 pt-5 pb-5">
+        <div class="row align-items-center gy-5">
+            <div class="col-lg-6">
+                <span class="badge bg-teal-light text-teal mb-3 px-3 py-2 rounded-pill">
+                    <i class="fas fa-bolt me-2"></i>AI-Powered Skin Analysis
+                </span>
+                <h1 class="hero-title fw-bold text-dark mb-3 lh-base">
+                    Your Skin's <br> <span class="text-teal">Digital Expert</span>
+                </h1>
+                <p class="lead text-muted mb-4" style="font-size: 1.1rem;">
+                    Advanced deep learning technology delivers clinical-grade skin analysis in seconds, giving you personalized insights for healthier skin.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="/patient" class="btn btn-teal btn-lg px-4 rounded-3 shadow-teal">
+                        <i class="fas fa-camera me-2"></i>Start Analysis
+                    </a>
+                    <button class="btn btn-outline-secondary btn-lg px-4 rounded-3">
+                        Learn More
+                    </button>
+                </div>
+                
+                
+            </div>
+            <div class="col-lg-6">
+                <div class="position-relative">
+                    <div class="hero-blob"></div>
+                    <div class="card border-0 shadow-lg rounded-5 p-4 position-relative bg-white-glass" style="backdrop-filter: blur(10px);">
+                        
+                        <div class="w-100" style="height: 420px;">
+                            <img src="{{ hero_image_url }}" class="w-100 h-100 rounded-4" style="object-fit: cover;" alt="Hero Image">
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="bg-light py-5 mt-5" id="features">
+        <div class="container-fluid px-5 py-4">
+            <div class="text-center mb-5">
+                <span class="badge bg-white border text-muted px-3 py-2 rounded-pill mb-3">Advanced Technology</span>
+                <h2 class="fw-bold mb-2">Comprehensive Analysis</h2>
+                <p class="text-muted">Focused features: Skin Problem Detection, Deep Learning, and Face Mapping</p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-4 col-10">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-up text-center">
+                        <div class="icon-box-sm bg-teal-light text-teal mb-3 mx-auto"><i class="fas fa-magnifying-glass"></i></div>
+                        <h6 class="fw-bold">Skin Problem Detection</h6>
+                        <p class="small text-muted mb-0">Detects skin conditions such as acne, dark spots, and comedones</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-10">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-up text-center">
+                        <div class="icon-box-sm bg-teal-light text-teal mb-3 mx-auto"><i class="fas fa-brain"></i></div>
+                        <h6 class="fw-bold">Deep Learning</h6>
+                        <p class="small text-muted mb-0">YOLO model plus expert system for accurate classification</p>
+                    </div>
+                </div>
+                <div class="col-md-4 col-10">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 p-4 hover-up text-center">
+                        <div class="icon-box-sm bg-teal-light text-teal mb-3 mx-auto"><i class="fas fa-camera-retro"></i></div>
+                        <h6 class="fw-bold">Face Mapping</h6>
+                        <p class="small text-muted mb-0">Per-area face analysis for precise recommendations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works Section -->
+    <div class="py-5" id="how-it-works">
+        <div class="container-fluid px-5 py-4">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold mb-2">How It Works</h2>
+                <p class="text-muted">Three simple steps to healthier skin</p>
+            </div>
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-4 col-10">
+                    <div class="how-step h-100">
+                        <div class="step-num">01</div>
+                        <div class="how-content">
+                            <h5 class="fw-bold">Upload Image</h5>
+                            <p class="text-muted mb-0">Take a clear photo of your face in good lighting</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-10">
+                    <div class="how-step h-100">
+                        <div class="step-num">02</div>
+                        <div class="how-content">
+                            <h5 class="fw-bold">AI Analysis</h5>
+                            <p class="text-muted mb-0">Our deep learning model examines your skin in detail</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-10">
+                    <div class="how-step h-100">
+                        <div class="step-num">03</div>
+                        <div class="how-content">
+                            <h5 class="fw-bold">Get Results</h5>
+                            <p class="text-muted mb-0">Receive personalized recommendations and insights</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="container-fluid px-5 py-5 mb-5">
+        <div class="bg-dark-blue rounded-5 p-5 text-center text-white position-relative overflow-hidden">
+            <div class="position-relative z-1">
+                <h2 class="fw-bold mb-3">Ready to Transform Your Skincare?</h2>
+                <p class="mb-4 opacity-75">Join thousands of users who trust Nakama Skin AI for professional-grade skin analysis</p>
+                <button onclick="showPage('analyzer-page')" class="btn btn-white text-dark fw-bold px-5 py-3 rounded-3">Get Started Free</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="bg-dark-blue py-4 text-center">
+        <div class="container">
+            <div class="d-flex justify-content-center align-items-center mb-2">
+                <div class="brand-logo-sm me-2 bg-teal text-white"><i class="fas fa-sparkles"></i></div>
+                <span class="fw-bold text-white">Nakama Skin AI</span>
+            </div>
+            <p class="small text-white-50 mb-0">© 2025 Nakama Skin AI. Empowering healthier skin through AI.</p>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 2. ANALYZER PAGE ==================== -->
+<section id="analyzer-page" class="d-none fade-in min-vh-100 bg-light">
+    <div class="container py-5">
+        <!-- Header Back -->
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <button onclick="showPage('home-page')" class="btn btn-link text-decoration-none text-muted ps-0">
+                <i class="fas fa-arrow-left me-2"></i>Back to Home
+            </button>
+        </div>
+
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-2">Skin Analysis</h2>
+            <p class="text-muted">Upload your photo for instant AI-powered diagnostics</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-5 bg-white">
+                    <div class="row g-4">
+                        <!-- Upload Option -->
+                        <div class="col-md-6">
+                            <div class="upload-box border-dashed rounded-4 p-5 text-center cursor-pointer h-100 d-flex flex-column justify-content-center align-items-center"
+                                 onclick="document.getElementById('fileInput').click()">
+                                <div class="icon-circle-lg bg-teal text-white mb-3 shadow-sm">
+                                    <i class="fas fa-upload"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark">Upload Photo</h5>
+                                <p class="small text-muted mb-0">Choose an image from your device</p>
+                                <input type="file" id="fileInput" hidden accept="image/*" onchange="handleFileSelect(this)">
+                            </div>
+                        </div>
+                        <!-- Camera Option -->
+                        <div class="col-md-6">
+                            <div class="upload-box border-dashed rounded-4 p-5 text-center cursor-pointer h-100 d-flex flex-column justify-content-center align-items-center"
+                                 onclick="openCameraModal()">
+                                <div class="icon-circle-lg bg-primary text-white mb-3 shadow-sm">
+                                    <i class="fas fa-camera"></i>
+                                </div>
+                                <h5 class="fw-bold text-dark">Capture Photo</h5>
+                                <p class="small text-muted mb-0">Use your camera to take a photo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Box -->
+                    <div class="mt-4 p-3 bg-info-subtle rounded-3 border border-info-subtle">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle text-info mt-1 me-3"></i>
+                            <div class="small text-dark">
+                                <strong>For best results:</strong>
+                                <ul class="mb-0 ps-3 mt-1 text-muted">
+                                    <li>Ensure your face is well-lit and clearly visible</li>
+                                    <li>Remove makeup for more accurate analysis</li>
+                                    <li>Look directly at the camera</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== 3. RESULTS PAGE ==================== -->
+<section id="results-page" class="d-none fade-in min-vh-100 bg-light">
+    <div class="container py-5">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <button onclick="showPage('analyzer-page')" class="btn btn-link text-decoration-none text-muted ps-0">
+                <i class="fas fa-arrow-left me-2"></i>New Analysis
+            </button>
+            <span class="badge bg-teal text-white px-3 py-2 rounded-pill">Analysis Complete</span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Image & Summary -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h6 class="fw-bold mb-3">Analyzed Image</h6>
+                    <div class="rounded-3 overflow-hidden bg-black position-relative" style="height: 300px;">
+                        <img id="resultImage" class="w-100 h-100 object-fit-contain">
+                    </div>
+                    <div class="mt-3 text-center">
+                        <p class="small text-muted mb-1">Scan Date</p>
+                        <strong id="scan-date" class="text-dark">Today</strong>
+                    </div>
+                </div>
+                
+                <!-- Overall Score (Mockup) -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-dark-blue text-white">
+                    <div class="text-center">
+                        <div class="mb-2 opacity-75">Skin Health Score</div>
+                        <h1 class="display-3 fw-bold mb-0">85</h1>
+                        <div class="badge bg-teal px-3 py-1 rounded-pill mt-2">Good Condition</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Detailed Results -->
+            <div class="col-lg-8">
+                
+                <!-- 1. Analysis Results Grid -->
+                <div class="mb-5">
+                    <h4 class="fw-bold mb-1">Analysis Results</h4>
+                    <p class="text-muted mb-4">Detailed breakdown of detected skin conditions</p>
+                    
+                    <div class="row g-3" id="analysis-grid">
+                        <!-- Items will be injected here by JS -->
+                    </div>
+                </div>
+
+                <!-- 2. Recommendations -->
+                <div>
+                    <h4 class="fw-bold mb-1">Personalized Recommendations</h4>
+                    <p class="text-muted mb-4">Expert guidance tailored to your skin analysis</p>
+                    
+                    <div class="row g-3" id="recommendation-grid">
+                        <!-- Recommendations injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="mt-5 p-4 bg-teal-light rounded-3 border border-teal-subtle d-flex align-items-start">
+                    <div class="icon-circle bg-white text-teal shadow-sm me-3 flex-shrink-0" style="width: 40px; height: 40px; font-size: 1rem;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <h6 class="fw-bold text-teal mb-1">Complimentary AI Analysis</h6>
+                        <p class="small text-muted mb-0">
+                            This analysis is provided free with AI dermatology support. Results are informative and do not replace professional medical consultation. For persistent or severe conditions, please consult a licensed dermatologist.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- LOADING OVERLAY -->
+<div id="loading" class="position-fixed top-0 start-0 w-100 h-100 bg-white flex-column align-items-center justify-content-center text-center fade-in" style="display: none; z-index: 9999;">
+    <div class="spinner-border text-teal mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+    <h4 class="fw-bold text-dark">Analyzing Skin...</h4>
+    <p class="text-muted">Please wait while our AI examines your skin health.</p>
+</div>
+
+<!-- CAMERA MODAL -->
+<div class="modal fade" id="cameraModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow-lg overflow-hidden">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Take Photo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center p-0 mt-3">
+                <div class="bg-black position-relative" style="height: 400px;">
+                    <video id="videoElement" autoplay playsinline class="w-100 h-100 object-fit-cover"></video>
+                    <canvas id="canvasElement" class="d-none"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-center border-0 py-3">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" onclick="takeSnapshot()" class="btn btn-teal rounded-pill px-5 fw-bold shadow-sm text-white">
+                    <i class="fas fa-camera me-2"></i> Capture
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

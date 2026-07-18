@@ -1,0 +1,37 @@
+# Database & Local User Data
+database.db
+static/users.json
+static/faces.json
+history.json
+static/results/history.json
+
+# User Uploads and AI Results
+static/uploads/*
+static/results/*
+!static/uploads/.gitkeep
+!static/results/.gitkeep
+
+# Ignore all .pt files (they are usually heavy)
+*.pt
+
+# But DO NOT ignore our trained model inside the models folder!
+!models/best.pt
+
+
+# AI Training Outputs & Datasets
+runs/
+training_assets/
+
+# Python Cache & Notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Virtual Environment
+venv/
+env/
+.env
+
+# System Files
+.DS_Store
+Thumbs.db
