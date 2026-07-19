@@ -2,6 +2,7 @@ import os
 import cv2
 import numpy as np
 from flask import Flask, render_template, request, jsonify, redirect, url_for, session
+from flask_cors import CORS
 from werkzeug.utils import secure_filename
 from ultralytics import YOLO
 from utils.expert_system import get_skincare_recommendation
@@ -10,6 +11,7 @@ import json
 
 app = Flask(__name__)
 app.secret_key = os.environ.get('APP_SECRET_KEY', 'dev_secret_key')
+CORS(app, supports_credentials=True)
 
 # --- KONFIGURASI ---
 UPLOAD_FOLDER = 'static/uploads'
@@ -41,14 +43,14 @@ except Exception as e:
 
 @app.route('/')
 def index():
-    hero_image_url = '/static/img/team.jpg' if os.path.exists(TEAM_IMG_PATH) else 'https://cdn-icons-png.flaticon.com/512/2002/2002633.png'
-    return render_template('index.html', hero_image_url=hero_image_url)
+    return jsonify({'message': 'Nakama Skin AI API is running'})
 
-@app.route('/patient')
-def patient_page():
+@app.route('/me', methods=['GET'])
+def me_page():
     if not session.get('user_id'):
-        return redirect(url_for('login'))
-    return render_template('patient.html')
+        return jsonify({'status': 'error', 'error': 'Unauthorized'}), 401
+    return jsonify({'status': 'success', 'user_id': session.get('user_id'), 'user_name': session.get('user_name')})
+
 
 # --- AUTH HELPERS ---
 def read_users():
@@ -65,39 +67,39 @@ def write_users(users):
     except Exception:
         pass
 
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/login', methods=['POST'])
 def login():
-    if request.method == 'POST':
-        username = (request.form.get('username') or '').strip().lower()
-        password = (request.form.get('password') or '')
-        users = read_users()
-        user = next((u for u in users if u.get('username') == username and u.get('password') == password), None)
-        if user:
-            session['user_id'] = username
-            session['user_name'] = user.get('name') or username
-            return redirect(url_for('patient_page'))
-        return render_template('login.html', error='Username atau password salah')
-    return render_template('login.html')
+    data = request.get_json(silent=True) or request.form
+    username = (data.get('username') or '').strip().lower()
+    password = (data.get('password') or '')
+    users = read_users()
+    user = next((u for u in users if u.get('username') == username and u.get('password') == password), None)
+    if user:
+        session['user_id'] = username
+        session['user_name'] = user.get('name') or username
+        return jsonify({'status': 'success', 'user_id': session['user_id'], 'user_name': session['user_name']})
+    return jsonify({'status': 'error', 'error': 'Username atau password salah'}), 401
 
 @app.route('/register', methods=['POST'])
 def register():
-    username = (request.form.get('username') or '').strip().lower()
-    password = (request.form.get('password') or '')
+    data = request.get_json(silent=True) or request.form
+    username = (data.get('username') or '').strip().lower()
+    password = (data.get('password') or '')
     if not username or not password:
-        return render_template('login.html', error='Isi username dan password')
+        return jsonify({'status': 'error', 'error': 'Isi username dan password'}), 400
     users = read_users()
     if any(u.get('username') == username for u in users):
-        return render_template('login.html', error='Username sudah terpakai')
+        return jsonify({'status': 'error', 'error': 'Username sudah terpakai'}), 400
     users.append({'username': username, 'name': username, 'password': password})
     write_users(users)
     session['user_id'] = username
     session['user_name'] = username
-    return redirect(url_for('patient_page') + '?enroll=1')
+    return jsonify({'status': 'success', 'user_id': session['user_id']})
 
-@app.route('/logout')
+@app.route('/logout', methods=['POST', 'GET'])
 def logout():
     session.clear()
-    return redirect(url_for('index'))
+    return jsonify({'status': 'success'})
 
 # --- FACE LOGIN HELPERS ---
 def _read_faces():
@@ -195,19 +197,14 @@ def enroll_face():
 
 @app.route('/login_face', methods=['POST'])
 def login_face():
-    json_mode = (request.args.get('json') == '1')
     file = request.files.get('file')
     if not file:
-        if json_mode:
-            return jsonify({'status':'error','error':'No file'})
-        return render_template('login.html', error='Kamera tidak mengirim foto')
+        return jsonify({'status':'error','error':'No file'}), 400
     data = np.frombuffer(file.read(), dtype=np.uint8)
     img = cv2.imdecode(data, cv2.IMREAD_COLOR)
     emb = _detect_face_embed(img)
     if emb is None:
-        if json_mode:
-            return jsonify({'status':'error','error':'Face not found'})
-        return render_template('login.html', error='Wajah tidak terdeteksi')
+        return jsonify({'status':'error','error':'Face not found'}), 400
     faces = _read_faces()
     best_uid = None; best_sim = 0.0
     for uid, info in faces.items():
@@ -219,12 +216,8 @@ def login_face():
         user = next((u for u in users if u.get('username') == best_uid), None)
         session['user_id'] = best_uid
         session['user_name'] = (user.get('name') if user else best_uid)
-        if json_mode:
-            return jsonify({'status':'success','redirect': url_for('patient_page')})
-        return redirect(url_for('patient_page'))
-    if json_mode:
-        return jsonify({'status':'error','error':'Mismatch','similarity': best_sim})
-    return render_template('login.html', error=f'Verifikasi wajah gagal (sim={best_sim:.2f})')
+        return jsonify({'status':'success', 'user_id': session['user_id'], 'user_name': session['user_name']})
+    return jsonify({'status':'error','error':'Mismatch','similarity': best_sim}), 401
 
 @app.route('/history', methods=['GET'])
 def get_history():
@@ -239,10 +232,10 @@ def get_history():
     items = [it for it in items if it.get('user_id') == uid]
     return jsonify({'status': 'success', 'items': items})
 
-@app.route('/records')
+@app.route('/records', methods=['GET'])
 def records_page():
     if not session.get('user_id'):
-        return redirect(url_for('login'))
+        return jsonify({'status': 'error', 'error': 'Unauthorized'}), 401
     try:
         with open(HISTORY_FILE, 'r', encoding='utf-8') as f:
             items = json.load(f)
@@ -277,13 +270,12 @@ def records_page():
             'status': s['status'],
             'result_image': it.get('result_image'),
         })
+    return jsonify({'status': 'success', 'records': rows})
 
-    return render_template('records.html', rows=rows)
-
-@app.route('/records/<int:item_id>')
+@app.route('/records/<int:item_id>', methods=['GET'])
 def record_detail(item_id: int):
     if not session.get('user_id'):
-        return redirect(url_for('login'))
+        return jsonify({'status': 'error', 'error': 'Unauthorized'}), 401
     try:
         with open(HISTORY_FILE, 'r', encoding='utf-8') as f:
             items = json.load(f)
@@ -292,11 +284,10 @@ def record_detail(item_id: int):
     uid = session.get('user_id')
     item = next((x for x in items if x.get('id') == item_id and x.get('user_id') == uid), None)
     if not item:
-        return redirect(url_for('records_page'))
-    # format date
+        return jsonify({'status': 'error', 'error': 'Not found'}), 404
     ts = item.get('timestamp') or 0
     dt = datetime.fromtimestamp(ts).strftime('%Y-%m-%d %H:%M') if ts else '-'
-    return render_template('record_detail.html', item=item, date_str=dt)
+    return jsonify({'status': 'success', 'item': item, 'date_str': dt})
 
 @app.route('/analyze', methods=['POST'])
 def analyze():

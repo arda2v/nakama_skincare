@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme {
+  --color-teal-primary: #00B5AD;
+  --color-teal-hover: #009c95;
+  --color-teal-light: #E6FFFA;
+  --color-teal-subtle: #B2F5EA;
+  --color-dark-blue: #1A202C;
+}
+
+:root {
+  --background: #F7FAFC;
+  --foreground: #2D3748;
+}
+
+body {
+  background: radial-gradient(1200px circle at 10% 10%, #F0FDFA 0%, #E6FFFA 30%, #F7FAFC 60%, #ffffff 100%);
+  color: var(--foreground);
+}
+
+.hero-blob {
+  position: absolute;
+  top: -50px;
+  right: -50px;
+  width: 300px;
+  height: 300px;
+  background: linear-gradient(135deg, var(--color-teal-light) 0%, #C4F1F9 100%);
+  border-radius: 50%;
+  filter: blur(60px);
+  z-index: 0;
+}
+
+.bg-white-glass { 
+  background: rgba(255, 255, 255, 0.22); 
+  backdrop-filter: saturate(180%) blur(14px); 
+}
+
+.shadow-teal { 
+  box-shadow: 0 4px 14px 0 rgba(0, 181, 173, 0.39); 
+}
+
+.hover-up { 
+  transition: transform 0.2s ease, box-shadow 0.2s ease; 
+}
+.hover-up:hover { 
+  transform: translateY(-5px); 
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); 
+}
+
+.how-step {
+  background: rgba(255,255,255,0.18);
+  border: 1px solid rgba(255,255,255,0.35);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
+  position: relative;
+  min-height: 220px;
+  overflow: hidden;
+}
+.how-step .step-num {
+  position: absolute;
+  left: 20px;
+  top: 14px;
+  font-weight: 700;
+  font-size: clamp(2.8rem, 6vw, 4.2rem);
+  color: var(--color-teal-primary);
+  opacity: 0.12;
+  line-height: 1;
+}
